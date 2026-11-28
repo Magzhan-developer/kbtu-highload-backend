@@ -31,10 +31,11 @@ public class CommentController {
     @PostMapping("/posts/{postId}/comments")
     public ResponseEntity<CommentResponse> create(
             @RequestHeader(value = DevAuth.USER_ID_HEADER, required = false) String userIdHeader,
+            @RequestHeader(value = PostController.IDEMPOTENCY_KEY_HEADER, required = false) String idempotencyKey,
             @PathVariable long postId,
             @RequestBody CommentRequest request) {
         long userId = DevAuth.parseUserId(userIdHeader);
-        CommentView comment = comments.create(userId, postId, request.content());
+        CommentView comment = comments.create(userId, idempotencyKey, postId, request.content());
         return ResponseEntity.created(URI.create("/api/v1/comments/" + comment.id()))
                 .body(CommentResponse.from(comment));
     }

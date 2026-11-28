@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class PostController {
 
+    static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
+
     private final PostService posts;
 
     public PostController(PostService posts) {
@@ -31,9 +33,10 @@ public class PostController {
     @PostMapping("/posts")
     public ResponseEntity<PostResponse> create(
             @RequestHeader(value = DevAuth.USER_ID_HEADER, required = false) String userIdHeader,
+            @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) String idempotencyKey,
             @RequestBody PostRequest request) {
         long userId = DevAuth.parseUserId(userIdHeader);
-        PostView post = posts.create(userId, request.title(), request.content());
+        PostView post = posts.create(userId, idempotencyKey, request.title(), request.content());
         return ResponseEntity.created(URI.create("/api/v1/posts/" + post.id()))
                 .body(PostResponse.from(post));
     }

@@ -1,5 +1,7 @@
 package kz.kbtu.blog.api.rest;
 
+import kz.kbtu.blog.api.TransientFailures;
+import kz.kbtu.blog.domain.exception.IdempotencyConflictException;
 import kz.kbtu.blog.domain.exception.InvalidInputException;
 import kz.kbtu.blog.domain.exception.PermissionDeniedException;
 import kz.kbtu.blog.domain.exception.ResourceNotFoundException;
@@ -7,14 +9,11 @@ import kz.kbtu.blog.domain.exception.UnauthenticatedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
-import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -49,18 +48,18 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.NOT_FOUND, "NOT_FOUND", e.getMessage());
     }
 
-    // Temporary database trouble: 503 tells clients that retrying may succeed.
-    @ExceptionHandler({
-            CannotCreateTransactionException.class,
-            DataAccessResourceFailureException.class,
-            TransientDataAccessException.class})
-    ResponseEntity<ErrorResponse> handleUnavailable(Exception e) {
-        log.warn("Database unavailable: {}", e.getMessage());
-        return error(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE", "service temporarily unavailable");
+    @ExceptionHandler(IdempotencyConflictException.class)
+    ResponseEntity<ErrorResponse> handleIdempotencyConflict(IdempotencyConflictException e) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "ALREADY_EXISTS", e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+        // Temporary database trouble: 503 tells clients that retrying may succeed.
+        if (TransientFailures.isDatabaseUnavailable(e)) {
+            log.warn("Database unavailable: {}", e.getMessage());
+            return error(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE", "service temporarily unavailable");
+        }
         log.error("Unexpected error", e);
         // The real cause stays in the log: internal details must not reach clients.
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL", "internal server error");

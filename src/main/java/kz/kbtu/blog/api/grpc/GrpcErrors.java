@@ -2,15 +2,14 @@ package kz.kbtu.blog.api.grpc;
 
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import kz.kbtu.blog.api.TransientFailures;
+import kz.kbtu.blog.domain.exception.IdempotencyConflictException;
 import kz.kbtu.blog.domain.exception.InvalidInputException;
 import kz.kbtu.blog.domain.exception.PermissionDeniedException;
 import kz.kbtu.blog.domain.exception.ResourceNotFoundException;
 import kz.kbtu.blog.domain.exception.UnauthenticatedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.dao.TransientDataAccessException;
-import org.springframework.transaction.CannotCreateTransactionException;
 
 /** The gRPC counterpart of RestExceptionHandler: same failures, gRPC status codes. */
 final class GrpcErrors {
@@ -37,10 +36,11 @@ final class GrpcErrors {
         if (e instanceof ResourceNotFoundException) {
             return Status.NOT_FOUND.withDescription(e.getMessage());
         }
+        if (e instanceof IdempotencyConflictException) {
+            return Status.ALREADY_EXISTS.withDescription(e.getMessage());
+        }
         // Temporary database trouble: UNAVAILABLE tells clients that retrying may succeed.
-        if (e instanceof CannotCreateTransactionException
-                || e instanceof DataAccessResourceFailureException
-                || e instanceof TransientDataAccessException) {
+        if (TransientFailures.isDatabaseUnavailable(e)) {
             log.warn("Database unavailable: {}", e.getMessage());
             return Status.UNAVAILABLE.withDescription("service temporarily unavailable");
         }

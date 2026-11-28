@@ -1,6 +1,8 @@
 package kz.kbtu.blog.api.grpc;
 
 import com.google.protobuf.Empty;
+import io.grpc.Context;
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import java.util.function.Supplier;
 import kz.kbtu.blog.api.DevAuth;
@@ -36,8 +38,8 @@ public class BlogGrpcService extends BlogServiceGrpc.BlogServiceImplBase {
 
     @Override
     public void createPost(CreatePostRequest request, StreamObserver<PostResponse> responses) {
-        respond(responses, () -> ProtoMapper.toProto(
-                posts.create(currentUserId(), request.getTitle(), request.getContent())));
+        respond(responses, () -> ProtoMapper.toProto(posts.create(
+                currentUserId(), request.getIdempotencyKey(), request.getTitle(), request.getContent())));
     }
 
     @Override
@@ -67,8 +69,8 @@ public class BlogGrpcService extends BlogServiceGrpc.BlogServiceImplBase {
 
     @Override
     public void createComment(CreateCommentRequest request, StreamObserver<CommentResponse> responses) {
-        respond(responses, () -> ProtoMapper.toProto(
-                comments.create(currentUserId(), request.getPostId(), request.getContent())));
+        respond(responses, () -> ProtoMapper.toProto(comments.create(
+                currentUserId(), request.getIdempotencyKey(), request.getPostId(), request.getContent())));
     }
 
     @Override
@@ -93,6 +95,13 @@ public class BlogGrpcService extends BlogServiceGrpc.BlogServiceImplBase {
 
     /** Sends the one response of a unary call, or turns a failure into a gRPC status. */
     private static <T> void respond(StreamObserver<T> responses, Supplier<T> call) {
+        // gRPC sends the client's deadline to the server. If it passed while this call waited
+        // for a thread, nobody is listening, so skip the work. Once the work has started it
+        // runs to completion, which is why DEADLINE_EXCEEDED does not prove nothing happened.
+        if (Context.current().isCancelled()) {
+            responses.onError(Status.CANCELLED.withDescription("call cancelled before it started").asRuntimeException());
+            return;
+        }
         T response;
         try {
             response = call.get();

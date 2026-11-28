@@ -64,7 +64,7 @@ class ProtocolEquivalenceTest extends AbstractIntegrationTest {
     @Test
     void postCreatedOverGrpcReadsTheSameOverRest() throws Exception {
         PostResponse viaGrpc = grpc.as(ALICE).createPost(
-                CreatePostRequest.newBuilder().setTitle("Title").setContent("Content").build());
+                CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setTitle("Title").setContent("Content").build());
 
         JsonNode viaRest = rest.get("/api/v1/posts/" + viaGrpc.getPostId()).json();
 
@@ -74,7 +74,7 @@ class ProtocolEquivalenceTest extends AbstractIntegrationTest {
     @Test
     void commentListsMatch() throws Exception {
         long postId = rest.post("/api/v1/posts", String.valueOf(ALICE), VALID_POST).json().get("postId").asLong();
-        grpc.as(BOB).createComment(CreateCommentRequest.newBuilder().setPostId(postId).setContent("One").build());
+        grpc.as(BOB).createComment(CreateCommentRequest.newBuilder().setIdempotencyKey(newKey()).setPostId(postId).setContent("One").build());
         rest.post("/api/v1/posts/" + postId + "/comments", String.valueOf(BOB), "{\"content\":\"Two\"}");
 
         JsonNode viaRest = rest.get("/api/v1/posts/" + postId + "/comments").json().get("items");
@@ -129,10 +129,10 @@ class ProtocolEquivalenceTest extends AbstractIntegrationTest {
         assertSameCode("NOT_FOUND",
                 rest.post("/api/v1/posts/" + UNKNOWN_ID + "/comments", bob, "{\"content\":\"Hi\"}"),
                 () -> grpc.as(BOB).createComment(
-                        CreateCommentRequest.newBuilder().setPostId(UNKNOWN_ID).setContent("Hi").build()));
+                        CreateCommentRequest.newBuilder().setIdempotencyKey(newKey()).setPostId(UNKNOWN_ID).setContent("Hi").build()));
         assertSameCode("INVALID_ARGUMENT",
                 rest.post("/api/v1/posts", alice, "{\"title\":\"\",\"content\":\"Content\"}"),
-                () -> grpc.as(ALICE).createPost(CreatePostRequest.newBuilder().setContent("Content").build()));
+                () -> grpc.as(ALICE).createPost(CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setContent("Content").build()));
         assertSameCode("INVALID_ARGUMENT",
                 rest.get("/api/v1/users/" + ALICE + "/posts?limit=101"),
                 () -> grpc.anonymous().getAuthorPosts(
@@ -144,7 +144,7 @@ class ProtocolEquivalenceTest extends AbstractIntegrationTest {
     }
 
     private static CreatePostRequest validPost() {
-        return CreatePostRequest.newBuilder().setTitle("Title").setContent("Content").build();
+        return CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setTitle("Title").setContent("Content").build();
     }
 
     private static void assertSameCode(String code, Response restResponse, Runnable grpcCall) {

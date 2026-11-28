@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 /** Sends real HTTP requests, so tests cover JSON encoding and Tomcat as well as the controllers. */
 class RestTestClient {
@@ -27,8 +28,14 @@ class RestTestClient {
         return send("GET", path, null, null, "application/json");
     }
 
+    /** Sends a fresh idempotency key, for tests that are not about idempotency. */
     Response post(String path, String userId, String body) throws Exception {
-        return send("POST", path, userId, body, "application/json");
+        return post(path, userId, UUID.randomUUID().toString(), body);
+    }
+
+    /** A null key sends no Idempotency-Key header. */
+    Response post(String path, String userId, String idempotencyKey, String body) throws Exception {
+        return exchange("POST", path, userId, idempotencyKey, body, "application/json");
     }
 
     Response put(String path, String userId, String body) throws Exception {
@@ -40,6 +47,12 @@ class RestTestClient {
     }
 
     Response send(String method, String path, String userId, String body, String contentType) throws Exception {
+        return exchange(method, path, userId, UUID.randomUUID().toString(), body, contentType);
+    }
+
+    private Response exchange(
+            String method, String path, String userId, String idempotencyKey, String body, String contentType)
+            throws Exception {
         HttpRequest.BodyPublisher publisher = body == null
                 ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8);
@@ -48,6 +61,9 @@ class RestTestClient {
                 .header("Content-Type", contentType);
         if (userId != null) {
             request.header("X-User-Id", userId);
+        }
+        if (idempotencyKey != null) {
+            request.header("Idempotency-Key", idempotencyKey);
         }
         HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
         JsonNode json = response.body().isEmpty() ? null : MAPPER.readTree(response.body());

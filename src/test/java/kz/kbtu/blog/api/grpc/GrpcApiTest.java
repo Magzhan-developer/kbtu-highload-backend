@@ -63,7 +63,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
 
     @Test
     void unicodeSurvivesTheRoundTrip() {
-        PostResponse created = client.as(ALICE).createPost(CreatePostRequest.newBuilder()
+        PostResponse created = client.as(ALICE).createPost(CreatePostRequest.newBuilder().setIdempotencyKey(newKey())
                 .setTitle("Қазақша 日本語").setContent("Сәлем 🌍").build());
 
         PostResponse read = client.anonymous()
@@ -119,7 +119,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
     @Test
     void commentLifecycle() {
         long postId = createPost(ALICE, "Title").getPostId();
-        CommentResponse created = client.as(BOB).createComment(CreateCommentRequest.newBuilder()
+        CommentResponse created = client.as(BOB).createComment(CreateCommentRequest.newBuilder().setIdempotencyKey(newKey())
                 .setPostId(postId).setContent("Nice post").build());
 
         assertThat(created.getUserId()).isEqualTo(BOB);
@@ -141,7 +141,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
         long postId = createPost(ALICE, "Title").getPostId();
         List<Long> expected = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            expected.add(0, client.as(BOB).createComment(CreateCommentRequest.newBuilder()
+            expected.add(0, client.as(BOB).createComment(CreateCommentRequest.newBuilder().setIdempotencyKey(newKey())
                     .setPostId(postId).setContent("Comment").build()).getCommentId());
         }
 
@@ -159,7 +159,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
 
     @Test
     void writesRequireAValidUser() {
-        CreatePostRequest request = CreatePostRequest.newBuilder().setTitle("Title").setContent("Content").build();
+        CreatePostRequest request = CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setTitle("Title").setContent("Content").build();
 
         assertStatus(Status.Code.UNAUTHENTICATED, () -> client.anonymous().createPost(request));
         assertStatus(Status.Code.UNAUTHENTICATED, () -> client.as("not-a-number").createPost(request));
@@ -177,7 +177,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
     @Test
     void invalidInputIsInvalidArgument() {
         assertStatus(Status.Code.INVALID_ARGUMENT, () -> client.as(ALICE).createPost(
-                CreatePostRequest.newBuilder().setContent("No title").build()));
+                CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setContent("No title").build()));
         assertStatus(Status.Code.INVALID_ARGUMENT, () -> client.anonymous().getAuthorPosts(
                 GetAuthorPostsRequest.newBuilder().setAuthorId(ALICE).setLimit(101).build()));
         assertStatus(Status.Code.INVALID_ARGUMENT, () -> client.anonymous().getAuthorPosts(
@@ -189,7 +189,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
         assertStatus(Status.Code.NOT_FOUND, () -> client.anonymous().getPost(
                 GetPostRequest.newBuilder().setPostId(UNKNOWN_ID).build()));
         assertStatus(Status.Code.NOT_FOUND, () -> client.as(BOB).createComment(
-                CreateCommentRequest.newBuilder().setPostId(UNKNOWN_ID).setContent("Hello").build()));
+                CreateCommentRequest.newBuilder().setIdempotencyKey(newKey()).setPostId(UNKNOWN_ID).setContent("Hello").build()));
         assertStatus(Status.Code.NOT_FOUND, () -> client.anonymous().getComments(
                 GetCommentsRequest.newBuilder().setPostId(UNKNOWN_ID).build()));
     }
@@ -203,7 +203,7 @@ class GrpcApiTest extends AbstractIntegrationTest {
 
     private PostResponse createPost(long userId, String title) {
         return client.as(userId).createPost(
-                CreatePostRequest.newBuilder().setTitle(title).setContent("Content").build());
+                CreatePostRequest.newBuilder().setIdempotencyKey(newKey()).setTitle(title).setContent("Content").build());
     }
 
     private CommentListResponse listComments(long postId) {
