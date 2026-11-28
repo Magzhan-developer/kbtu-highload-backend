@@ -26,6 +26,20 @@ class SchemaTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void commentQueriesArePrunedToOneOfEightHashPartitions() {
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM pg_inherits WHERE inhparent = 'comments'::regclass", Long.class))
+                .isEqualTo(8);
+
+        String plan = String.join("\n", jdbc.queryForList(
+                "EXPLAIN SELECT * FROM comments WHERE post_id = 42 ORDER BY created_at DESC, id DESC LIMIT 20",
+                String.class));
+        // Partition names also appear inside index names, so count distinct partitions.
+        assertThat(java.util.regex.Pattern.compile("comments_p\\d").matcher(plan).results()
+                .map(java.util.regex.MatchResult::group).distinct()).hasSize(1);
+    }
+
+    @Test
     void databaseRejectsADuplicateIdempotencyKeyInTheSameScope() {
         UUID key = UUID.randomUUID();
         insertIdempotencyRecord(ALICE, "CREATE_POST", key);

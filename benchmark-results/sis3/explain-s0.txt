@@ -1,0 +1,113 @@
+﻿author=1 hot_post=1 any_post=639604
+
+===== Indexes =====
+ tablename |   indexname   | size  
+-----------+---------------+-------
+ comments  | comments_pkey | 70 MB
+ posts     | posts_pkey    | 27 MB
+(2 rows)
+
+===== GetPost (PostRepository.findById) =====
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Index Scan using posts_pkey on posts (actual time=0.016..0.017 rows=1 loops=1)
+   Index Cond: (id = 639604)
+   Buffers: shared hit=4
+ Planning Time: 0.023 ms
+ Execution Time: 0.050 ms
+(5 rows)
+
+===== GetAuthorPosts first page (PostRepository.findFirstFeedPage) =====
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Limit (actual time=127.090..132.741 rows=21 loops=1)
+   Buffers: shared hit=321 read=182585
+   ->  Gather Merge (actual time=124.708..130.356 rows=21 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=321 read=182585
+         ->  Sort (actual time=111.649..111.651 rows=17 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 99kB
+               Buffers: shared hit=321 read=182585
+               Worker 0:  Sort Method: top-N heapsort  Memory: 101kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 99kB
+               ->  Parallel Seq Scan on posts (actual time=1.973..109.818 rows=10682 loops=3)
+                     Filter: (author_id = 1)
+                     Rows Removed by Filter: 415718
+                     Buffers: shared hit=193 read=182585
+ Planning Time: 0.099 ms
+ Execution Time: 133.092 ms
+(18 rows)
+
+===== GetAuthorPosts next page (PostRepository.findFeedPageAfter) =====
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=193.240..199.421 rows=21 loops=1)
+   Buffers: shared hit=415 read=182393
+   ->  Gather Merge (actual time=191.094..197.272 rows=21 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=415 read=182393
+         ->  Sort (actual time=176.702..176.706 rows=17 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 99kB
+               Buffers: shared hit=415 read=182393
+               Worker 0:  Sort Method: top-N heapsort  Memory: 97kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 91kB
+               ->  Parallel Seq Scan on posts (actual time=2.084..174.936 rows=10648 loops=3)
+                     Filter: ((author_id = 1) AND (ROW(created_at, id) < ROW('2026-10-31 05:53:50.742269+00'::timestamp with time zone, 1187323)))
+                     Rows Removed by Filter: 415752
+                     Buffers: shared hit=385 read=182393
+ Planning Time: 0.059 ms
+ Execution Time: 199.881 ms
+(18 rows)
+
+===== GetComments first page (CommentRepository.findFirstPage) =====
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Limit (actual time=170.230..175.238 rows=21 loops=1)
+   Buffers: shared hit=320 read=112951
+   ->  Gather Merge (actual time=168.689..173.694 rows=21 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=320 read=112951
+         ->  Sort (actual time=135.891..135.894 rows=16 loops=3)
+               Sort Key: created_at DESC, id DESC
+               Sort Method: top-N heapsort  Memory: 43kB
+               Buffers: shared hit=320 read=112951
+               Worker 0:  Sort Method: top-N heapsort  Memory: 42kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 43kB
+               ->  Parallel Seq Scan on comments (actual time=19.324..134.684 rows=10066 loops=3)
+                     Filter: (post_id = 1)
+                     Rows Removed by Filter: 1083001
+                     Buffers: shared hit=192 read=112951
+ Planning Time: 0.055 ms
+ Execution Time: 175.483 ms
+(18 rows)
+
+===== CreatePost (INSERT, rolled back) =====
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Insert on posts (actual time=1.418..1.418 rows=0 loops=1)
+   Buffers: shared hit=12 read=5 dirtied=3
+   ->  Result (actual time=0.317..0.318 rows=1 loops=1)
+         Buffers: shared hit=8 read=2 dirtied=1
+ Planning Time: 0.029 ms
+ Trigger for constraint posts_author_id_fkey: time=3.477 calls=1
+ Execution Time: 4.907 ms
+(7 rows)
+
+===== CreateComment (INSERT, rolled back; includes the FK checks) =====
+                            QUERY PLAN                            
+------------------------------------------------------------------
+ Insert on comments (actual time=1.823..1.823 rows=0 loops=1)
+   Buffers: shared hit=9 read=5 dirtied=3
+   ->  Result (actual time=0.416..0.416 rows=1 loops=1)
+         Buffers: shared hit=8 read=1 dirtied=1
+ Planning Time: 0.015 ms
+ Trigger for constraint comments_post_id_fkey: time=0.911 calls=1
+ Trigger for constraint comments_user_id_fkey: time=0.108 calls=1
+ Execution Time: 2.851 ms
+(8 rows)
+

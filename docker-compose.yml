@@ -4,8 +4,13 @@ name: blog-platform
 services:
   postgres:
     image: postgres:17-alpine
+    # SIS #3: 2 CPUs per database server, so the replica adds capacity like a second machine
+    # would, instead of sharing the primary's cores.
+    cpus: 2
     # The default 128 MB cache is far smaller than the benchmark dataset.
-    command: ["postgres", "-c", "shared_buffers=512MB"]
+    # wal_keep_size keeps WAL around so a lagging replica can catch up without a slot.
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "wal_keep_size=512MB",
+              "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
     environment:
       POSTGRES_DB: blog
       POSTGRES_USER: blog
@@ -15,11 +20,59 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./scripts:/scripts:ro
+      - ./infra/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U blog -d blog"]
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # SIS #3 read replica: docker compose --profile replica up -d
+  # On first start it copies the primary with pg_basebackup; -R writes standby.signal and
+  # primary_conninfo, so PostgreSQL then starts as a hot standby that streams WAL.
+  postgres-replica:
+    profiles: [replica, pgbouncer]
+    image: postgres:17-alpine
+    cpus: 2
+    environment:
+      PGPASSWORD: blog
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          mkdir -p "$$PGDATA" && chown postgres:postgres "$$PGDATA" && chmod 0700 "$$PGDATA"
+          until gosu postgres pg_basebackup -h postgres -U blog -D "$$PGDATA" -R -X stream -P; do
+            echo "waiting for the primary"; sleep 2
+          done
+        fi
+        exec gosu postgres postgres -c shared_buffers=512MB -c hot_standby_feedback=on
+    ports:
+      - "5434:5432" # 5433 is taken by a native PostgreSQL on the test laptop.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blog -d blog"]
+      interval: 2s
+      timeout: 3s
+      retries: 300 # the first pg_basebackup of the 1M-post dataset takes minutes
+
+  # SIS #3 connection pooler: docker compose --profile pgbouncer up -d (also starts the replica)
+  pgbouncer:
+    profiles: [pgbouncer]
+    image: edoburu/pgbouncer:v1.24.1-p1
+    ports:
+      - "6432:6432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./infra/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./infra/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
 
   # Everything below starts only with: docker compose --profile monitoring up -d
   # A plain "docker compose up" still starts PostgreSQL alone.
@@ -97,5 +150,6 @@ services:
 
 volumes:
   postgres-data:
+  replica-data:
   prometheus-data:
   grafana-data:

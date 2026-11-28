@@ -1,0 +1,5 @@
+format,payload,bytes,serialize_micros,parse_micros
+JSON,1 post,1211,4.91,3.23
+Protobuf,1 post,1085,1.02,0.75
+JSON,20 posts,23128,63.65,51.88
+Protobuf,20 posts,21083,17.80,6.81

@@ -22,6 +22,17 @@ class BenchmarkConfigTest {
     }
 
     @Test
+    void protocolsAndOperationsCanBeNarrowedButNotMisspelled() {
+        BenchmarkConfig config = BenchmarkConfig.parse("--protocols=REST", "--operations=GetPost, GetComments");
+
+        assertThat(config.protocols()).containsExactly("REST");
+        assertThat(config.operations()).containsExactly("GetPost", "GetComments");
+        assertThat(BenchmarkConfig.parse().protocols()).containsExactly("REST", "gRPC");
+        assertThatThrownBy(() -> BenchmarkConfig.parse("--operations=GetPosts"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void defaultsMatchTheSharedRetryPolicy() {
         BenchmarkConfig config = BenchmarkConfig.parse();
 

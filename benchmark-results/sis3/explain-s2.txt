@@ -1,0 +1,82 @@
+﻿author=1 hot_post=1 any_post=663605
+
+===== Indexes =====
+ tablename |       indexname        |  size   
+-----------+------------------------+---------
+ comments  | comments_pkey          | 0 bytes
+ comments  | idx_comments_post_feed | 0 bytes
+ posts     | idx_posts_author_feed  | 55 MB
+ posts     | posts_pkey             | 28 MB
+(4 rows)
+
+===== GetPost (PostRepository.findById) =====
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Index Scan using posts_pkey on posts (actual time=0.012..0.012 rows=1 loops=1)
+   Index Cond: (id = 663605)
+   Buffers: shared hit=4
+ Planning Time: 0.043 ms
+ Execution Time: 0.031 ms
+(5 rows)
+
+===== GetAuthorPosts first page (PostRepository.findFirstFeedPage) =====
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Limit (actual time=0.011..0.020 rows=21 loops=1)
+   Buffers: shared hit=24
+   ->  Index Scan using idx_posts_author_feed on posts (actual time=0.011..0.018 rows=21 loops=1)
+         Index Cond: (author_id = 1)
+         Buffers: shared hit=24
+ Planning Time: 0.071 ms
+ Execution Time: 0.036 ms
+(7 rows)
+
+===== GetAuthorPosts next page (PostRepository.findFeedPageAfter) =====
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.010..1.918 rows=21 loops=1)
+   Buffers: shared hit=10 read=15
+   ->  Index Scan using idx_posts_author_feed on posts (actual time=0.010..1.914 rows=21 loops=1)
+         Index Cond: ((author_id = 1) AND (ROW(created_at, id) < ROW('2026-11-28 03:57:10.376584+00'::timestamp with time zone, 1237199)))
+         Buffers: shared hit=10 read=15
+ Planning Time: 0.042 ms
+ Execution Time: 1.958 ms
+(7 rows)
+
+===== GetComments first page (CommentRepository.findFirstPage) =====
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.015..0.028 rows=21 loops=1)
+   Buffers: shared hit=24
+   ->  Index Scan using comments_p0_post_id_created_at_id_idx on comments_p0 comments (actual time=0.015..0.026 rows=21 loops=1)
+         Index Cond: (post_id = 1)
+         Buffers: shared hit=24
+ Planning Time: 0.061 ms
+ Execution Time: 0.044 ms
+(7 rows)
+
+===== CreatePost (INSERT, rolled back) =====
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Insert on posts (actual time=0.580..0.580 rows=0 loops=1)
+   Buffers: shared hit=11 read=7 dirtied=4
+   ->  Result (actual time=0.294..0.294 rows=1 loops=1)
+         Buffers: shared hit=5 read=5 dirtied=1
+ Planning Time: 0.017 ms
+ Trigger for constraint posts_author_id_fkey: time=0.848 calls=1
+ Execution Time: 1.442 ms
+(7 rows)
+
+===== CreateComment (INSERT, rolled back; includes the FK checks) =====
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Insert on comments (actual time=0.404..0.404 rows=0 loops=1)
+   Buffers: shared hit=11 read=6 dirtied=4
+   ->  Result (actual time=0.060..0.061 rows=1 loops=1)
+         Buffers: shared hit=8 read=1 dirtied=1
+ Planning Time: 0.012 ms
+ Trigger for constraint comments_post_id_fkey1 on comments_p0: time=0.134 calls=1
+ Trigger for constraint comments_user_id_fkey1 on comments_p0: time=0.087 calls=1
+ Execution Time: 0.635 ms
+(8 rows)
+

@@ -1,0 +1,19 @@
+{
+  "run_id" : "run-20261128-044628",
+  "label" : "",
+  "started_at" : "2026-11-28T04:46:28.184541800Z",
+  "finished_at" : "2026-11-28T05:10:35.428621100Z",
+  "users" : 1003,
+  "posts" : 1303200,
+  "comments" : 3303200,
+  "read_requests" : 300,
+  "write_requests" : 5000,
+  "warmup_requests" : 30,
+  "iterations" : 3,
+  "concurrency_levels" : [ 16, 64 ],
+  "sample_size" : 5000,
+  "seed" : 42,
+  "page_limit" : 20,
+  "java_version" : "21.0.9",
+  "cores" : 8
+}

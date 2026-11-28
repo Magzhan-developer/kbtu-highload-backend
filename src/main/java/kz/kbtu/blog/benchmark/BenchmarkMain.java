@@ -57,11 +57,11 @@ public final class BenchmarkMain {
 
             prewarm(runner, rest, grpc);
             for (int concurrency : config.concurrencyLevels()) {
-                measure(runner, results, rest, grpc, BenchmarkOperation.reads(), concurrency, config.readRequests());
+                measure(runner, results, rest, grpc, selected(BenchmarkOperation.reads()), concurrency, config.readRequests());
             }
             // Writes run last, because the rows they add would change what later reads return.
             for (int concurrency : config.concurrencyLevels()) {
-                measure(runner, results, rest, grpc, BenchmarkOperation.writes(), concurrency, config.writeRequests());
+                measure(runner, results, rest, grpc, selected(BenchmarkOperation.writes()), concurrency, config.writeRequests());
             }
 
             Environment environment = new Environment(startedAt, Instant.now().toString(),
@@ -78,11 +78,20 @@ public final class BenchmarkMain {
      */
     private void prewarm(WorkloadRunner runner, BlogClient rest, BlogClient grpc) throws InterruptedException {
         int requests = config.sampleSize() * config.prewarmPasses();
-        for (BenchmarkOperation operation : BenchmarkOperation.reads()) {
+        for (BenchmarkOperation operation : selected(BenchmarkOperation.reads())) {
             log("Prewarming %s", operation.label());
-            runner.run(rest, operation, 8, requests, config.seed() + 1);
-            runner.run(grpc, operation, 8, requests, config.seed() + 2);
+            if (config.protocols().contains(REST)) {
+                runner.run(rest, operation, 8, requests, config.seed() + 1);
+            }
+            if (config.protocols().contains(GRPC)) {
+                runner.run(grpc, operation, 8, requests, config.seed() + 2);
+            }
         }
+    }
+
+    /** Keeps the operations chosen with --operations, in their usual order. */
+    private List<BenchmarkOperation> selected(List<BenchmarkOperation> operations) {
+        return operations.stream().filter(operation -> config.operations().contains(operation.label())).toList();
     }
 
     private void measure(
@@ -105,6 +114,9 @@ public final class BenchmarkMain {
             WorkloadRunner runner, ResultStore results, BlogClient client, String protocol,
             BenchmarkOperation operation, int concurrency, int requests, int iteration, int position, long seed)
             throws Exception {
+        if (!config.protocols().contains(protocol)) {
+            return;
+        }
         if (config.warmupRequests() > 0) {
             runner.run(client, operation, concurrency, config.warmupRequests(), seed + 7);
         }

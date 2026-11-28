@@ -32,7 +32,9 @@ public record BenchmarkConfig(
         String dbPassword,
         Path outputDirectory,
         Path journalFile,
-        RetryPolicy retryPolicy) {
+        RetryPolicy retryPolicy,
+        List<String> protocols,
+        List<String> operations) {
 
     private static final Path RESULTS_ROOT = Path.of("benchmark-results");
     private static final DateTimeFormatter RUN_ID_TIME =
@@ -86,7 +88,13 @@ public record BenchmarkConfig(
                 values.getOrDefault("db-password", "blog"),
                 output,
                 journal,
-                policy);
+                policy,
+                list(values, "protocols", "REST,gRPC"),
+                list(values, "operations", "GetPost,GetAuthorPosts,GetComments,CreatePost,CreateComment"));
+        List<String> labels = Arrays.stream(BenchmarkOperation.values()).map(BenchmarkOperation::label).toList();
+        if (!labels.containsAll(config.operations()) || !List.of("REST", "gRPC").containsAll(config.protocols())) {
+            throw new IllegalArgumentException("--operations may use " + labels + " and --protocols REST, gRPC");
+        }
         values.keySet().removeAll(KNOWN_OPTIONS);
         if (!values.isEmpty()) {
             throw new IllegalArgumentException("Unknown options: " + values.keySet());
@@ -97,7 +105,12 @@ public record BenchmarkConfig(
     private static final List<String> KNOWN_OPTIONS = List.of(
             "run-id", "label", "requests", "write-requests", "concurrency", "warmup", "prewarm-passes", "iterations", "sample-size",
             "page-limit", "seed", "rest-url", "grpc-host", "grpc-port", "db-url", "db-user", "db-password",
-            "output", "max-attempts", "attempt-timeout-ms", "overall-timeout-ms");
+            "output", "max-attempts", "attempt-timeout-ms", "overall-timeout-ms", "protocols", "operations");
+
+    /** Comma-separated names, for example --protocols=REST or --operations=GetPost,GetComments. */
+    private static List<String> list(Map<String, String> values, String name, String defaultValue) {
+        return Arrays.stream(values.getOrDefault(name, defaultValue).split(",")).map(String::trim).toList();
+    }
 
     private static int intValue(Map<String, String> values, String name, int defaultValue) {
         String value = values.get(name);
