@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /** Runs tests against a real PostgreSQL. One container is shared by all test classes. */
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "grpc.server.port=0")
 public abstract class AbstractIntegrationTest {
 
     // Ids assigned by V2__seed_dev_users.sql.
