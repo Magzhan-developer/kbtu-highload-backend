@@ -1,0 +1,4 @@
+time	event
+11:32:21	kill redis pod
+11:33:21	stop kafka
+11:34:22	start kafka

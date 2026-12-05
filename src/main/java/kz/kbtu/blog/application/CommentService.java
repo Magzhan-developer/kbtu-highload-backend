@@ -2,11 +2,13 @@ package kz.kbtu.blog.application;
 
 import java.util.List;
 import java.util.UUID;
+import kz.kbtu.blog.application.BlogEvents.CommentChanged;
 import kz.kbtu.blog.domain.Comment;
 import kz.kbtu.blog.domain.exception.PermissionDeniedException;
 import kz.kbtu.blog.domain.exception.ResourceNotFoundException;
 import kz.kbtu.blog.persistence.CommentRepository;
 import kz.kbtu.blog.persistence.PostRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -19,13 +21,16 @@ public class CommentService {
     private final PostRepository posts;
     private final ActorGuard actors;
     private final IdempotencyService idempotency;
+    private final ApplicationEventPublisher events;
 
     public CommentService(
-            CommentRepository comments, PostRepository posts, ActorGuard actors, IdempotencyService idempotency) {
+            CommentRepository comments, PostRepository posts, ActorGuard actors, IdempotencyService idempotency,
+            ApplicationEventPublisher events) {
         this.comments = comments;
         this.posts = posts;
         this.actors = actors;
         this.idempotency = idempotency;
+        this.events = events;
     }
 
     // READ COMMITTED is required by IdempotencyService.replay, so it is stated explicitly.
@@ -35,9 +40,12 @@ public class CommentService {
         UUID key = InputRules.requireIdempotencyKey(idempotencyKey);
         actors.requireKnownUser(userId);
         String requestHash = RequestHash.of(String.valueOf(postId), content);
-        return idempotency.execute(
+        CommentView comment = idempotency.execute(
                 userId, OperationType.CREATE_COMMENT, key, requestHash, CommentView.class,
                 () -> insertComment(userId, postId, content));
+        // Also sent on an idempotent replay; harmless, because the consumer recomputes the count.
+        events.publishEvent(new CommentChanged(postId));
+        return comment;
     }
 
     private CommentView insertComment(long userId, long postId, String content) {
@@ -77,7 +85,9 @@ public class CommentService {
     @Transactional
     public void delete(long actorId, long commentId) {
         actors.requireKnownUser(actorId);
-        comments.delete(findOwnedComment(actorId, commentId));
+        Comment comment = findOwnedComment(actorId, commentId);
+        comments.delete(comment);
+        events.publishEvent(new CommentChanged(comment.getPostId()));
     }
 
     private Comment findOwnedComment(long actorId, long commentId) {

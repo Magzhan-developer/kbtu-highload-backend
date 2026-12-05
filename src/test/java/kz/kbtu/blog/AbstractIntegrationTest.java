@@ -21,7 +21,10 @@ public abstract class AbstractIntegrationTest {
     protected static final long UNKNOWN_ID = 999_999_999L;
 
     @ServiceConnection
-    protected static final PostgreSQLContainer<?> POSTGRES =new PostgreSQLContainer<>("postgres:17-alpine");
+    // Spring keeps every distinct test context (and its 32-connection pool) alive; the SIS #4
+    // tests add contexts, which exceeded the default limit of 100.
+    protected static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine")
+            .withCommand("postgres", "-c", "max_connections=300");
 
     static {
         POSTGRES.start();
@@ -32,7 +35,7 @@ public abstract class AbstractIntegrationTest {
 
     @BeforeEach
     void cleanTables() {
-        jdbc.execute("TRUNCATE posts, comments, idempotency_records");
+        jdbc.execute("TRUNCATE posts, comments, idempotency_records, post_stats");
     }
 
     protected static String newKey() {

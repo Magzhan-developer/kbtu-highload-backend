@@ -1,0 +1,26 @@
+# Seeds the database once, after the app has run the Flyway migrations.
+#   kubectl -n blog create configmap seed-sql --from-file=scripts/seed-dataset.sql
+#   kubectl apply -f k8s/jobs/seed.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed
+  namespace: blog
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: postgres:17-alpine
+          # Then backfill post_stats: the Kafka consumer only maintains counts from now on.
+          command: ["sh", "-c", "psql -h postgres -U blog -d blog -v posts=100000 -v comments=300000 -f /sql/seed-dataset.sql
+                    && psql -h postgres -U blog -d blog -c 'INSERT INTO post_stats SELECT post_id, count(*), now() FROM comments GROUP BY post_id ON CONFLICT (post_id) DO UPDATE SET comment_count = EXCLUDED.comment_count'"]
+          env:
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: postgres, key: POSTGRES_PASSWORD}}
+          volumeMounts: [{name: sql, mountPath: /sql}]
+      volumes:
+        - name: sql
+          configMap: {name: seed-sql}

@@ -1,0 +1,57 @@
+time	hpa_replicas	hpa_cpu	pods_cpu_mem	db_active/total
+11:15:16	n/a	n/a	blog-app-f55ff4f9b-8vcf8=15m/310Mi kafka-0=14m/388Mi postgres-0=13m/307Mi redis-77b5c4db64-4cvs4=5m/9Mi 	1/11
+11:15:22	n/a	n/a	blog-app-f55ff4f9b-8vcf8=15m/310Mi kafka-0=14m/388Mi postgres-0=13m/307Mi redis-77b5c4db64-4cvs4=5m/9Mi 	1/11
+11:15:28	n/a	n/a	blog-app-f55ff4f9b-8vcf8=224m/352Mi kafka-0=15m/388Mi postgres-0=7m/307Mi redis-77b5c4db64-4cvs4=5m/9Mi 	1/11
+11:15:34	n/a	n/a	blog-app-f55ff4f9b-8vcf8=224m/352Mi kafka-0=15m/388Mi postgres-0=7m/307Mi redis-77b5c4db64-4cvs4=5m/9Mi 	1/11
+11:15:40	n/a	n/a	blog-app-f55ff4f9b-8vcf8=224m/352Mi kafka-0=15m/388Mi postgres-0=7m/307Mi redis-77b5c4db64-4cvs4=5m/9Mi 	1/11
+11:15:46	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/386Mi k6-d4bdx=83m/49Mi kafka-0=57m/389Mi postgres-0=94m/325Mi redis-77b5c4db64-4cvs4=13m/10Mi 	1/11
+11:15:52	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/386Mi k6-d4bdx=83m/49Mi kafka-0=57m/389Mi postgres-0=94m/325Mi redis-77b5c4db64-4cvs4=13m/10Mi 	3/11
+11:15:58	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/411Mi k6-d4bdx=132m/55Mi kafka-0=33m/389Mi postgres-0=138m/327Mi redis-77b5c4db64-4cvs4=15m/12Mi 	1/11
+11:16:04	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/411Mi k6-d4bdx=132m/55Mi kafka-0=33m/389Mi postgres-0=138m/327Mi redis-77b5c4db64-4cvs4=15m/12Mi 	1/11
+11:16:10	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/411Mi k6-d4bdx=132m/55Mi kafka-0=33m/389Mi postgres-0=138m/327Mi redis-77b5c4db64-4cvs4=15m/12Mi 	1/11
+11:16:16	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/427Mi k6-d4bdx=173m/59Mi kafka-0=33m/389Mi postgres-0=161m/328Mi redis-77b5c4db64-4cvs4=15m/12Mi 	1/11
+11:16:22	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/427Mi k6-d4bdx=173m/59Mi kafka-0=33m/389Mi postgres-0=161m/328Mi redis-77b5c4db64-4cvs4=15m/12Mi 	1/11
+11:16:28	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/427Mi k6-d4bdx=177m/62Mi kafka-0=33m/389Mi postgres-0=176m/329Mi redis-77b5c4db64-4cvs4=19m/16Mi 	1/11
+11:16:34	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/427Mi k6-d4bdx=177m/62Mi kafka-0=33m/389Mi postgres-0=176m/329Mi redis-77b5c4db64-4cvs4=19m/16Mi 	1/11
+11:16:40	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/427Mi k6-d4bdx=177m/62Mi kafka-0=33m/389Mi postgres-0=176m/329Mi redis-77b5c4db64-4cvs4=19m/16Mi 	1/11
+11:16:46	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/441Mi k6-d4bdx=199m/64Mi kafka-0=32m/389Mi postgres-0=190m/329Mi redis-77b5c4db64-4cvs4=20m/19Mi 	1/11
+11:16:52	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/441Mi k6-d4bdx=199m/64Mi kafka-0=32m/389Mi postgres-0=190m/329Mi redis-77b5c4db64-4cvs4=20m/19Mi 	1/11
+11:16:58	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/443Mi k6-d4bdx=212m/65Mi kafka-0=39m/389Mi postgres-0=210m/331Mi redis-77b5c4db64-4cvs4=22m/22Mi 	1/11
+11:17:04	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/443Mi k6-d4bdx=212m/65Mi kafka-0=39m/389Mi postgres-0=210m/331Mi redis-77b5c4db64-4cvs4=22m/22Mi 	1/11
+11:17:10	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/443Mi k6-d4bdx=212m/65Mi kafka-0=39m/389Mi postgres-0=210m/331Mi redis-77b5c4db64-4cvs4=22m/22Mi 	1/11
+11:17:16	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1002m/455Mi k6-d4bdx=216m/68Mi kafka-0=31m/389Mi postgres-0=199m/331Mi redis-77b5c4db64-4cvs4=21m/25Mi 	1/11
+11:17:22	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1002m/455Mi k6-d4bdx=216m/68Mi kafka-0=31m/389Mi postgres-0=199m/331Mi redis-77b5c4db64-4cvs4=21m/25Mi 	1/11
+11:17:28	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/461Mi k6-d4bdx=219m/68Mi kafka-0=37m/389Mi postgres-0=202m/332Mi redis-77b5c4db64-4cvs4=21m/27Mi 	2/11
+11:17:34	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/461Mi k6-d4bdx=219m/68Mi kafka-0=37m/389Mi postgres-0=202m/332Mi redis-77b5c4db64-4cvs4=21m/27Mi 	1/11
+11:17:40	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/461Mi k6-d4bdx=219m/68Mi kafka-0=37m/389Mi postgres-0=202m/332Mi redis-77b5c4db64-4cvs4=21m/27Mi 	1/11
+11:17:46	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1001m/458Mi k6-d4bdx=223m/68Mi kafka-0=32m/389Mi postgres-0=219m/333Mi redis-77b5c4db64-4cvs4=23m/30Mi 	1/11
+11:17:52	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1001m/458Mi k6-d4bdx=223m/68Mi kafka-0=32m/389Mi postgres-0=219m/333Mi redis-77b5c4db64-4cvs4=23m/30Mi 	1/11
+11:17:58	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1001m/458Mi k6-d4bdx=239m/71Mi kafka-0=38m/391Mi postgres-0=222m/333Mi redis-77b5c4db64-4cvs4=23m/33Mi 	1/11
+11:18:03	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1001m/458Mi k6-d4bdx=239m/71Mi kafka-0=38m/391Mi postgres-0=222m/333Mi redis-77b5c4db64-4cvs4=23m/33Mi 	1/11
+11:18:09	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1001m/458Mi k6-d4bdx=239m/71Mi kafka-0=38m/391Mi postgres-0=222m/333Mi redis-77b5c4db64-4cvs4=23m/33Mi 	1/11
+11:18:16	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/460Mi k6-d4bdx=245m/73Mi kafka-0=32m/392Mi postgres-0=235m/334Mi redis-77b5c4db64-4cvs4=24m/36Mi 	1/11
+11:18:22	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/460Mi k6-d4bdx=245m/73Mi kafka-0=32m/392Mi postgres-0=235m/334Mi redis-77b5c4db64-4cvs4=24m/36Mi 	2/11
+11:18:28	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/460Mi k6-d4bdx=245m/73Mi kafka-0=46m/391Mi postgres-0=233m/334Mi redis-77b5c4db64-4cvs4=22m/37Mi 	1/11
+11:18:33	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/460Mi k6-d4bdx=245m/73Mi kafka-0=46m/391Mi postgres-0=233m/334Mi redis-77b5c4db64-4cvs4=22m/37Mi 	1/11
+11:18:39	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/460Mi k6-d4bdx=245m/73Mi kafka-0=46m/391Mi postgres-0=233m/334Mi redis-77b5c4db64-4cvs4=22m/37Mi 	1/11
+11:18:45	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1002m/461Mi k6-d4bdx=260m/77Mi kafka-0=33m/391Mi postgres-0=251m/335Mi redis-77b5c4db64-4cvs4=23m/41Mi 	1/11
+11:18:51	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1002m/461Mi k6-d4bdx=260m/77Mi kafka-0=33m/391Mi postgres-0=251m/335Mi redis-77b5c4db64-4cvs4=23m/41Mi 	1/11
+11:18:57	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/464Mi k6-d4bdx=276m/77Mi kafka-0=37m/393Mi postgres-0=246m/334Mi redis-77b5c4db64-4cvs4=25m/44Mi 	1/11
+11:19:03	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/464Mi k6-d4bdx=276m/77Mi kafka-0=37m/393Mi postgres-0=246m/334Mi redis-77b5c4db64-4cvs4=25m/44Mi 	1/11
+11:19:09	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/464Mi k6-d4bdx=276m/77Mi kafka-0=37m/393Mi postgres-0=246m/334Mi redis-77b5c4db64-4cvs4=25m/44Mi 	2/11
+11:19:15	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1004m/465Mi k6-d4bdx=276m/77Mi kafka-0=36m/393Mi postgres-0=260m/335Mi redis-77b5c4db64-4cvs4=27m/47Mi 	1/11
+11:19:21	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1004m/465Mi k6-d4bdx=276m/77Mi kafka-0=36m/393Mi postgres-0=260m/335Mi redis-77b5c4db64-4cvs4=27m/47Mi 	1/11
+11:19:27	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/466Mi k6-d4bdx=287m/78Mi kafka-0=36m/393Mi postgres-0=272m/336Mi redis-77b5c4db64-4cvs4=27m/47Mi 	1/11
+11:19:33	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/466Mi k6-d4bdx=287m/78Mi kafka-0=36m/393Mi postgres-0=272m/336Mi redis-77b5c4db64-4cvs4=27m/47Mi 	1/11
+11:19:40	n/a	n/a	blog-app-f55ff4f9b-8vcf8=996m/466Mi k6-d4bdx=287m/78Mi kafka-0=36m/393Mi postgres-0=272m/336Mi redis-77b5c4db64-4cvs4=27m/47Mi 	1/11
+11:19:46	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/469Mi k6-d4bdx=287m/78Mi kafka-0=42m/393Mi postgres-0=272m/336Mi redis-77b5c4db64-4cvs4=28m/50Mi 	1/11
+11:19:52	n/a	n/a	blog-app-f55ff4f9b-8vcf8=999m/469Mi k6-d4bdx=287m/78Mi kafka-0=42m/393Mi postgres-0=272m/336Mi redis-77b5c4db64-4cvs4=28m/50Mi 	1/11
+11:19:58	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/472Mi k6-d4bdx=303m/81Mi kafka-0=54m/393Mi postgres-0=300m/336Mi redis-77b5c4db64-4cvs4=28m/54Mi 	1/11
+11:20:04	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/472Mi k6-d4bdx=303m/81Mi kafka-0=54m/393Mi postgres-0=300m/336Mi redis-77b5c4db64-4cvs4=28m/54Mi 	1/11
+11:20:10	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/475Mi k6-d4bdx=321m/82Mi kafka-0=41m/395Mi postgres-0=305m/337Mi redis-77b5c4db64-4cvs4=27m/58Mi 	1/11
+11:20:16	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/475Mi k6-d4bdx=321m/82Mi kafka-0=41m/395Mi postgres-0=305m/337Mi redis-77b5c4db64-4cvs4=27m/58Mi 	1/11
+11:20:22	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/475Mi k6-d4bdx=321m/82Mi kafka-0=41m/395Mi postgres-0=305m/337Mi redis-77b5c4db64-4cvs4=27m/58Mi 	1/11
+11:20:29	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/475Mi k6-d4bdx=337m/87Mi kafka-0=42m/396Mi postgres-0=321m/337Mi redis-77b5c4db64-4cvs4=28m/61Mi 	1/11
+11:20:35	n/a	n/a	blog-app-f55ff4f9b-8vcf8=998m/475Mi k6-d4bdx=337m/87Mi kafka-0=42m/396Mi postgres-0=321m/337Mi redis-77b5c4db64-4cvs4=28m/61Mi 	2/12
+11:20:41	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/479Mi k6-d4bdx=337m/87Mi kafka-0=47m/396Mi postgres-0=368m/392Mi redis-77b5c4db64-4cvs4=29m/65Mi 	2/11
+11:20:46	n/a	n/a	blog-app-f55ff4f9b-8vcf8=1000m/479Mi k6-d4bdx=337m/87Mi kafka-0=47m/396Mi postgres-0=368m/392Mi redis-77b5c4db64-4cvs4=29m/65Mi 	1/11

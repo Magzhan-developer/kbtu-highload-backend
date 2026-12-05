@@ -1,0 +1,116 @@
+# The blog service: Deployment + Service + HorizontalPodAutoscaler + PodDisruptionBudget.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blog-app
+  namespace: blog
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/blog
+  # 4 pods x 10 = 40 connections, well under max_connections=100.
+  DB_POOL_SIZE: "10"
+  GRPC_THREADS: "50"
+  REDIS_HOST: redis
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  APP_CACHE_ENABLED: "true"
+  APP_EVENTS_ENABLED: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blog-app
+  namespace: blog
+spec:
+  selector: {app: blog-app}
+  ports:
+    - {name: http, port: 8080}
+    - {name: grpc, port: 9090}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog-app
+  namespace: blog
+spec:
+  replicas: 1 # the HPA owns this number once it is applied
+  selector:
+    matchLabels: {app: blog-app}
+  template:
+    metadata:
+      labels: {app: blog-app}
+    spec:
+      # Let in-flight requests finish: the pod leaves the Service first, then Spring shuts down.
+      terminationGracePeriodSeconds: 30
+      # Without this Kubernetes injects REDIS_PORT=tcp://10.x.x.x:6379 for the redis Service,
+      # which overrides the application's REDIS_PORT setting and breaks startup.
+      enableServiceLinks: false
+      containers:
+        - name: app
+          image: blog-platform:sis4
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: blog-app}
+          env:
+            - name: DB_USER
+              valueFrom: {secretKeyRef: {name: postgres, key: POSTGRES_USER}}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres, key: POSTGRES_PASSWORD}}
+            - {name: SERVER_SHUTDOWN, value: graceful}
+          ports:
+            - {containerPort: 8080}
+            - {containerPort: 9090}
+          # The HPA measures CPU usage as a percentage of the request.
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "1", memory: 640Mi}
+          # Spring starts in ~15-25 s; until then the startup probe holds the other probes back.
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: 8080}
+            periodSeconds: 5
+          lifecycle:
+            # Give kube-proxy time to stop routing to this pod before it stops accepting.
+            preStop:
+              sleep: {seconds: 5}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: blog-app
+  namespace: blog
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: blog-app
+  minReplicas: 1
+  # Bounded by the laptop: the cluster has 8 CPUs and ~5 GB for everything.
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{type: Pods, value: 2, periodSeconds: 15}]
+    scaleDown:
+      # Avoid flapping: scale down only after a minute of low load.
+      stabilizationWindowSeconds: 60
+      policies: [{type: Pods, value: 1, periodSeconds: 30}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: blog-app
+  namespace: blog
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: blog-app}

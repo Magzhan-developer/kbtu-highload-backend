@@ -46,6 +46,12 @@ public class PostController {
         return PostResponse.from(posts.get(postId));
     }
 
+    /** SIS #4: comment counter maintained asynchronously through Kafka. */
+    @GetMapping("/posts/{postId}/stats")
+    public PostStatsResponse stats(@PathVariable long postId) {
+        return new PostStatsResponse(postId, posts.commentCount(postId));
+    }
+
     @GetMapping("/users/{userId}/posts")
     public PageResponse<PostResponse> listByAuthor(
             @PathVariable long userId,

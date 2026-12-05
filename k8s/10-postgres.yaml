@@ -1,0 +1,57 @@
+# PostgreSQL 17, one instance with a persistent volume (local-path storage of the cluster).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres
+  namespace: blog
+stringData:
+  POSTGRES_DB: blog
+  POSTGRES_USER: blog
+  POSTGRES_PASSWORD: blog
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: blog
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: blog
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          args: ["-c", "shared_buffers=256MB", "-c", "max_connections=100"]
+          envFrom: [{secretRef: {name: postgres}}]
+          env:
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports: [{containerPort: 5432}]
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "blog", "-d", "blog"]}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 3Gi}
